@@ -64,7 +64,7 @@ La misma clase se comporta de forma incorrecta en un entorno multihilo. Los múl
 
 **EJEMPLO CONCEPTUAL**
 
-_La clase Singleton define el método 'instance' que permite a los clientes tener acceso a la instancia singleton única._
+> _La clase Singleton define el método 'instance' que permite a los clientes tener acceso a la instancia singleton única._
 
 ```
 class Singleton
@@ -74,7 +74,7 @@ class Singleton
   private_class_method :new
 
 ```
-> Esta implementación le permite subclase la clase Singleton mientras mantiene solo una instancia de cada subclase._
+> _Esta implementación le permite subclase la clase Singleton mientras mantiene solo una instancia de cada subclase._
 
 ```
 def self.instance
@@ -82,35 +82,34 @@ def self.instance
 
   end
 ```
-> Por último, cualquier singleton debe definir alguna lógica de negocios, que se puede ejecutar en su instancia._
+> _Por último, cualquier singleton debe definir alguna lógica de negocios, que se puede ejecutar en su instancia._
+```
+  def some_business_logic
+    # ...
+  end
+end
 
- `def some_business_logic`
+```
+> _El código Cliente_
 
-    #...
+```
+s1 = Singleton.instance
+s2 = Singleton.instance
 
-   `end`
+if s1.equal?(s2)
+  print 'Singleton works, both variables contain the same instance.'
+else
+  print 'Singleton failed, variables contain different instances.'
+end
 
-`end`
+```
 
-_El código Cliente_
+> **Resultado de la ejecución**
 
-`s1 = Singleton.instance`
+```
+Singleton works, both variables contain the same instance.
+```
 
-`s2 = Singleton.instance`
-
-`if s1.equal?(s2)`
-
-  `print 'Singleton works, both variables contain the same instance.'`
-
-`else`
-  
-`print 'Singleton failed, variables contain different instances.'`
-
-`end`
-
-**Resultado de la ejecución**
-
-`Singleton works, both variables contain the same instance.`
 
 ## 1.1.2 Singleton con seguridad en los hilos
 
@@ -118,76 +117,77 @@ Para arreglar el problema, se debe sincronizar hilos durante la primera creació
 
 **EJEMPLO CONCEPTUAL**
 
-_La clase Singleton define el método `intance` que permite a los clientes acceder a la instancia única de singleton._
+> _La clase Singleton define el método `intance` que permite a los clientes acceder a la instancia única de singleton._
 
-`class Singleton`
+```
+class Singleton
+  attr_reader :value
 
-  attr_reader :`value`
+  @instance_mutex = Mutex.new
 
-  `@instance_mutex = Mutex.new`
+  private_class_method :new
 
-  private_class_method :`new`
-
-  `def initialize`(value)
-
+  def initialize(value)
     @value = value
+  end
 
-  `end`
+```
 
-_El método estático que controla el acceso a la instancia singleton._
+> _El método estático que controla el acceso a la instancia singleton._
 
-_Esta implementación le permite subclasificar la clase Singleton mientras mantiene sólo una instancia de cada subclase alrededor._
+> _Esta implementación le permite subclasificar la clase Singleton mientras mantiene sólo una instancia de cada subclase alrededor._
 
+```
+ def self.instance(value)
+    return @instance if @instance
 
-  `def self`.instance(value)
-
-    `return` @instance  `if`  @instance
-
-    @instance_mutex.synchronize  `do`
-
+    @instance_mutex.synchronize do
       @instance ||= new(value)
-    
-`end`
+    end
 
     @instance
+  end
 
-  `end`
+```
 
-_Finalmente, cualquier singleton debe definir alguna lógica de negocios, que puede ser ejecutado en su instancia._
+> _Finalmente, cualquier singleton debe definir alguna lógica de negocios, que puede ser ejecutado en su instancia._
 
-`def some_business_logic`
+```
 
+ def some_business_logic
     # ...
+  end
+end
 
-  `end`
+```
 
-`end`
+> _valor de parámetro [String]_
 
-_valor de parámetro [String]_
-
-`def test_singleton`(value)
-
-  singleton = `Singleton`.instance(value)
-
+```
+def test_singleton(value)
+  singleton = Singleton.instance(value)
   puts singleton.value
+end
 
-`end`
+```
 
-_El código del cliente_
+> _El código del cliente_
 
-puts "If you see the same value, then singleton was reused (yay!)\n"\
+```
+
+Puts "If you see the same value, then singleton was reused (yay!)\n"\
      "If you see different values, then 2 singletons were created (booo!!)\n\n"\
      "RESULT:\n\n"
 
-process1 = `Thread`.new { test_singleton('FOO') }
-
-process2 = `Thread`.new { test_singleton('BAR') }
-
+process1 = Thread.new { test_singleton('FOO') }
+process2 = Thread.new { test_singleton('BAR') }
 process1.join
-
 process2.join
 
-**Resultado de la ejecución**
+```
+
+> **Resultado de la ejecución**
+```
 
 If you see the same value, then singleton was reused (yay!)
 
@@ -198,9 +198,9 @@ RESULT:
 FOO
 FOO
 
+```
 
-
-## 1.2. Método de fábrica: patrones de diseño de Python
+## 1.2. Método de fábrica
 
 Permite que una interfaz o una clase cree un objeto, pero permite que las subclases decidan qué clase u objeto instanciar. Usando el método Factory, tenemos las mejores formas de crear un objeto. Aquí, los objetos se crean sin exponer la lógica al cliente y para crear el nuevo tipo de objeto, el cliente utiliza la misma interfaz común.
 
@@ -241,51 +241,71 @@ La solución es reducir el código que construye componentes en todo el framewor
  Utiliza el Factory Method cuando quieras ahorrar recursos del sistema mediante la reutilización de objetos existentes en lugar de reconstruirlos cada vez.
 A menudo experimentas esta necesidad cuando trabajas con objetos grandes y que consumen muchos recursos, como conexiones de bases de datos, sistemas de archivos y recursos de red.
 
-**EJEMPLO DEL MÉTODO FÁBRICA**
+**EJEMPLO DEL MÉTODO FÁBRICA EN PHYTON**
 
-_Código Python para el método de fábrica_
+> _Código Python para el método de fábrica_
 
-`class` FrenchLocalizer:
+```
+class FrenchLocalizer:
 
-_simplemente devuelve la versión_ 
+```
 
-`def` __init__(self): 
+> _simplemente devuelve la versión_ 
+
+```
+ def __init__(self): 
   
-        self.translations = {"car": "voiture", "bike": "bicyclette","cycle":"cyclette"} 
+        self.translations = {"car": "voiture", "bike": "bicyclette", 
+                             "cycle":"cyclette"} 
   
-`def` localize(self, message): 
+    def localize(self, message): 
 
-_cambiar el mensaje usando traducciones_
+```
 
-`return` self.translations.get(msg, msg) 
+> _cambiar el mensaje usando traducciones_
+
+```
+return self.translations.get(msg, msg) 
+  
 class SpanishLocalizer: 
 
-_simplemente devuelve la versión en español_
+```
 
+> _simplemente devuelve la versión en español_
 
-`def` __init__(self): 
+```
 
-        self.translations = {"car": "coche", "bike": "bicicleta","cycle":"ciclo"} 
+    def __init__(self): 
+        self.translations = {"car": "coche", "bike": "bicicleta", 
+                             "cycle":"ciclo"} 
   
-`def` localize(self, msg):   
+    def localize(self, msg): 
 
-_cambiar el mensaje usando traducciones_
+```
 
-`return` self.translations.get(msg, msg) 
 
+
+> _cambiar el mensaje usando traducciones_
+
+```
+  return self.translations.get(msg, msg) 
+  
 class EnglishLocalizer: 
 
-_Simplemente devuelva el mismo mensaje_
+```
 
-`def` localize(self, msg): 
+> _Simplemente devuelva el mismo mensaje_
 
-`return` msg 
+```
+
+    def localize(self, msg): 
+        return msg 
   
-`def` Factory(language ="English"): 
+def Factory(language ="English"): 
+
+```
 
 _Método de fábrica_
-
-  
 
 
 ```
@@ -315,5 +335,54 @@ if __name__ == "__main__":
 
         print(s.localize(msg)) 
 
-
 ```
+
+## 1.3. Builder
+
+Es un patrón de diseño creacional que nos permite construir objetos complejos paso a paso. El patrón nos permite producir distintos tipos y representaciones de un objeto empleando el mismo código de construcción.
+
+**APLICABILIDAD**
+
+Utiliza el patrón Builder para evitar un “constructor telescópico”.
+Digamos que tenemos un constructor con diez parámetros opcionales. Invocar a semejante bestia es poco práctico, por lo que sobrecargamos el constructor y creamos varias versiones más cortas con menos parámetros. Estos constructores siguen recurriendo al principal, pasando algunos valores por defecto a cualquier parámetro omitido.
+El patrón Builder permite construir objetos paso a paso, utilizando tan solo aquellos pasos que realmente necesitamos. Una vez implementado el patrón, ya no hará falta apiñar decenas de parámetros dentro de los constructores.
+
+Utiliza el patrón Builder cuando quieras que el código sea capaz de crear distintas representaciones de ciertos productos (por ejemplo, casas de piedra y madera).
+El patrón Builder se puede aplicar cuando la construcción de varias representaciones de un producto requiera de pasos similares que sólo varían en los detalles.
+
+**VENTAJAS**
+
+- Se puede construir objetos paso a paso, aplazar pasos de la construcción o ejecutar pasos de forma recursiva.
+- Se puede reutilizar el mismo código de construcción al construir varias representaciones de productos.
+- Principio de responsabilidad única. Puedes aislar un código de construcción complejo de la lógica de negocio del producto.
+
+**DESVENTAJAS**
+-  La complejidad general del código aumenta, ya que el patrón exige la creación de varias clases nuevas.
+
+# 2. PATRONES ESTRUCTURALES 
+
+***
+
+Los patrones estructurales explican cómo ensamblar objetos y clases en estructuras más grandes, a la vez que se mantiene la flexibilidad y eficiencia de estas estructuras.
+
+ ## 2.1 Flyweight
+
+Es un patrón de diseño estructural que te permite mantener más objetos dentro de la cantidad disponible de RAM compartiendo las partes comunes del estado entre varios objetos en lugar de mantener toda la información en cada objeto.
+
+**FLYWEIGHT Y LA INMUTABILIDAD**
+
+Debido a que el mismo objeto flyweight puede utilizarse en distintos contextos, debemos asegurar de que su estado no se pueda modificar. Un objeto flyweight debe inicializar su estado una sola vez a través de parámetros del constructor. 
+No debe exponer ningún método set (modificador) o campo público a otros objetos.
+
+**FÁBRICA FLYWEIGHT**
+
+Para un acceso más cómodo a varios objetos flyweight, podemos crear un método fábrica que gestione un grupo de objetos flyweight existentes. El método acepta el estado intrínseco del flyweight deseado por un cliente, busca un objeto flyweight existente que coincida con este estado y lo devuelve si lo encuentra. Si no, crea un nuevo objeto flyweight y lo añade al grupo.
+
+Existen muchas opciones para colocar este método. El lugar más obvio es un contenedor flyweight. Alternativamente, podríamos crear un nueva clase fábrica y hacer estático el método fábrica para colocarlo dentro de una clase flyweight real.
+
+**ESTRUCTURA**
+
+![estructura flyweith](https://refactoring.guru/images/patterns/diagrams/flyweight/structure.png)
+
+1. El patrón Flyweight es simplemente una optimización. Antes de aplicarlo, asegúrate de que tu programa tenga un problema de consumo de RAM provocado por tener una gran cantidad de objetos similares en la memoria al mismo tiempo. Asegúrate de que este problema no se pueda solucionar de otra forma sensata.
+2. La clase Flyweight contiene la parte del estado del objeto original que pueden compartir varios objetos. El mismo objeto flyweight puede utilizarse en muchos contextos diferentes. El estado almacenado dentro de un objeto flyweight se denomina _intrínseco_, mientras que al que se pasa a sus métodos se le llama _extrínseco_.
