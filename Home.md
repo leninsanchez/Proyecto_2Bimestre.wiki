@@ -238,3 +238,72 @@ La solución es reducir el código que construye componentes en todo el framewor
 
  Utiliza el Factory Method cuando quieras ahorrar recursos del sistema mediante la reutilización de objetos existentes en lugar de reconstruirlos cada vez.
 A menudo experimentas esta necesidad cuando trabajas con objetos grandes y que consumen muchos recursos, como conexiones de bases de datos, sistemas de archivos y recursos de red.
+
+**EJEMPLO DEL MÉTODO FÁBRICA**
+
+_Código Python para el método de fábrica_
+
+`class` FrenchLocalizer:
+
+_simplemente devuelve la versión_ 
+
+`def` __init__(self): 
+  
+        self.translations = {"car": "voiture", "bike": "bicyclette","cycle":"cyclette"} 
+  
+`def` localize(self, message): 
+
+_cambiar el mensaje usando traducciones_
+
+`return` self.translations.get(msg, msg) 
+class SpanishLocalizer: 
+
+_simplemente devuelve la versión en español_
+
+
+`def` __init__(self): 
+
+        self.translations = {"car": "coche", "bike": "bicicleta","cycle":"ciclo"} 
+  
+`def` localize(self, msg):   
+
+_cambiar el mensaje usando traducciones_
+
+`return` self.translations.get(msg, msg) 
+
+class EnglishLocalizer: 
+
+_Simplemente devuelva el mismo mensaje_
+
+`def` localize(self, msg): 
+
+`return` msg 
+  
+`def` Factory(language ="English"): 
+
+_Método de fábrica_
+
+   `localizers` = {
+ 
+        "French": FrenchLocalizer, 
+        "English": EnglishLocalizer, 
+        "Spanish": SpanishLocalizer, 
+    } 
+
+`return` localizers[language]() 
+  
+`if` __name__ == "__main__": 
+  
+    f = Factory("French") 
+    e = Factory("English") 
+    s = Factory("Spanish") 
+  
+    message = ["car", "bike", "cycle"] 
+  
+    `for` msg in message:
+ 
+        `print`(f.localize(msg)) 
+
+        `print`(e.localize(msg)) 
+
+        `print`(s.localize(msg)) 
