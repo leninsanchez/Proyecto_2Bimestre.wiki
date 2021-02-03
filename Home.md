@@ -216,4 +216,25 @@ _Observamos que, a pesar de su nombre, la creación de producto no es la princip
 
 Observamos que el método fábrica no tiene que **crear** nuevas instancias todo el tiempo. También se puede devolver objetos existentes de una memoria caché, una agrupación de objetos, u otra fuente.
 
+**VENTAJAS DE UTILIZAR EL MÉTODO FÁBRICA:**
 
+- Podemos agregar fácilmente los nuevos tipos de productos sin alterar el código de cliente existente.
+- Generalmente, se evita el acoplamiento estrecho entre los productos y las clases y objetos del creador.
+- El patrón de diseño del Método de Fábrica también ayuda a mantener el Principio de Responsabilidad Única donde las clases y objetos que manejan una funcionalidad específica dan como resultado un mejor código.
+
+**DESVENTAJAS DE UTILIZAR EL MÉTODO FÁBRICA:**
+
+- Para crear un objeto de producto concreto en particular, el cliente puede tener que subclasificar la clase de creador.
+- Termina con una gran cantidad de archivos pequeños, es decir, desorden de archivos.
+
+**APLICABILIDAD**
+
+ Utiliza el Método Fábrica cuando no conozcas de antemano las dependencias y los tipos exactos de los objetos con los que deba funcionar tu código.
+El patrón Factory Method separa el código de construcción de producto del código que hace uso del producto. Por ello, es más fácil extender el código de construcción de producto de forma independiente al resto del código.
+
+ Utiliza el Factory Method cuando quieras ofrecer a los usuarios de tu biblioteca o framework, una forma de extender sus componentes internos.
+La herencia es probablemente la forma más sencilla de extender el comportamiento por defecto de una biblioteca o un framework. Pero, ¿cómo reconoce el framework si debe utilizar nuestra subclase en lugar de un componente estándar?
+La solución es reducir el código que construye componentes en todo el framework a un único patrón Factory Method y permitir que cualquiera sobrescriba este método además de extender el propio componente.
+
+ Utiliza el Factory Method cuando quieras ahorrar recursos del sistema mediante la reutilización de objetos existentes en lugar de reconstruirlos cada vez.
+A menudo experimentas esta necesidad cuando trabajas con objetos grandes y que consumen muchos recursos, como conexiones de bases de datos, sistemas de archivos y recursos de red.
