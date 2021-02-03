@@ -66,21 +66,23 @@ La misma clase se comporta de forma incorrecta en un entorno multihilo. Los múl
 
 _La clase Singleton define el método 'instance' que permite a los clientes tener acceso a la instancia singleton única._
 
-`class Singleton`
+```
+class Singleton
 
-  `@instance = new`
+  @instance = new
 
-  `private_class_method :new`
+  private_class_method :new
 
-_Esta implementación le permite subclase la clase Singleton mientras mantiene solo una instancia de cada subclase._
+```
+> Esta implementación le permite subclase la clase Singleton mientras mantiene solo una instancia de cada subclase._
 
-`def self.instance`
+```
+def self.instance
+    @instance
 
-    `@instance`
-
-  `end`
-
-_Por último, cualquier singleton debe definir alguna lógica de negocios, que se puede ejecutar en su instancia._
+  end
+```
+> Por último, cualquier singleton debe definir alguna lógica de negocios, que se puede ejecutar en su instancia._
 
  `def some_business_logic`
 
@@ -283,16 +285,21 @@ _Simplemente devuelva el mismo mensaje_
 
 _Método de fábrica_
 
-   `localizers` = {
+  
+
+
+```
+
+ localizers = {
  
         "French": FrenchLocalizer, 
         "English": EnglishLocalizer, 
         "Spanish": SpanishLocalizer, 
     } 
 
-`return` localizers[language]() 
+return localizers[language]() 
   
-`if` __name__ == "__main__": 
+if __name__ == "__main__": 
   
     f = Factory("French") 
     e = Factory("English") 
@@ -300,10 +307,13 @@ _Método de fábrica_
   
     message = ["car", "bike", "cycle"] 
   
-    `for` msg in message:
+    for msg in message:
  
-        `print`(f.localize(msg)) 
+        print(f.localize(msg)) 
 
-        `print`(e.localize(msg)) 
+        print(e.localize(msg)) 
 
-        `print`(s.localize(msg)) 
+        print(s.localize(msg)) 
+
+
+```
