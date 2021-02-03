@@ -8,12 +8,12 @@ Definen soluciones probadas y comprobadas para varios problemas recurrentes en e
 En un mundo de recursos limitados, los patrones de diseño nos ayudan a lograr la mayor cantidad de resultados con la menor cantidad de recursos utilizados. También es importante tener en cuenta que los patrones de diseño no se aplican a todas las situaciones y es crucial evaluar el problema en cuestión para elegir el mejor enfoque para ese escenario en particular.
 
 Los patrones de diseño se dividen en algunas categorías amplias, aunque principalmente en patrones de creación, patrones estructurales y patrones de comportamiento.
-## PATRONES DE CREACION 
+## 1. PATRONES DE CREACION 
 
 ***
 
 Conciernen al proceso de creación de objetos
- ### 1. Singleton en Ruby
+ ### 1.1 Singleton en Ruby
 Es un patrón de diseño creacional que garantiza que tan solo exista un objeto de su tipo y proporciona un único punto de acceso a él para cualquier otro código.
 Se suele utilizar en ocasiones en las que un objeto se utiliza de forma global o por lo que sea existe la restricción de no poder crear más de un objeto de una determinada clase.
 
@@ -27,7 +27,25 @@ El patrón tiene prácticamente los mismos pros y contras que las variables glob
 _La clase Singleton declara el método estático obtenerInstancia que devuelve la misma instancia de su propia clase._
 _El constructor del Singleton debe ocultarse del código cliente. La llamada al método obtenerInstancia debe ser la única manera de obtener el objeto de Singleton._
 
- ### 1.1 Singleton ingenuo
+**Beneficios** 
+
+*  Tener la certeza de que una clase tiene una única instancia
+*  Obtener un punto de acceso global a dicha instancia.
+* El objeto Singleton solo se inicializa cuando se requiere por primera vez.
+
+**Aplicabilidad**
+
+Se utiliza el patrón Singleton cuando una clase de nuestro programa tan solo deba tener una instancia disponible para todos los clientes; por ejemplo, un único objeto de base de datos compartido por distintas partes del programa.
+
+El patrón Singleton deshabilita el resto de las maneras de crear objetos de una clase, excepto el método especial de creación. Este método crea un nuevo objeto, o bien devuelve uno existente si ya ha sido creado.
+
+ Utiliza el patrón Singleton cuando necesitemos un control más estricto de las variables globales.
+
+Al contrario que las variables globales, el patrón Singleton garantiza que haya una única instancia de una clase. A excepción de la propia clase Singleton, nada puede sustituir la instancia en caché.
+
+Debemos tener en cuenta que siempre se podrá ajustar esta limitación y permitir la creación de cierto número de instancias Singleton. La única parte del código que requiere cambios es el cuerpo del método getInstance.
+
+ ### 1.1.1 Singleton ingenuo
 
 Es muy fácil implementar un Singleton descuidado. Tan solo necesitas esconder el constructor e implementar un método de creación estático.
 
@@ -81,7 +99,7 @@ _El código Cliente_
 
 `Singleton works, both variables contain the same instance.`
 
-### 1.2 Singleton con seguridad en los hilos
+### 1.1.2 Singleton con seguridad en los hilos
 
 Para arreglar el problema, se debe sincronizar hilos durante la primera creación del objeto Singleton.
 
@@ -149,9 +167,25 @@ puts "If you see the same value, then singleton was reused (yay!)\n"\
      "RESULT:\n\n"
 
 process1 = `Thread`.new { test_singleton('FOO') }
+
 process2 = `Thread`.new { test_singleton('BAR') }
+
 process1.join
+
 process2.join
 
 **Resultado de la ejecución**
+
+If you see the same value, then singleton was reused (yay!)
+
+If you see different values, then 2 singletons were created (booo!!)
+
+RESULT:
+
+FOO
+FOO
+
+
+### 2. 
+
 
