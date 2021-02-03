@@ -8,18 +8,18 @@ Definen soluciones probadas y comprobadas para varios problemas recurrentes en e
 En un mundo de recursos limitados, los patrones de diseño nos ayudan a lograr la mayor cantidad de resultados con la menor cantidad de recursos utilizados. También es importante tener en cuenta que los patrones de diseño no se aplican a todas las situaciones y es crucial evaluar el problema en cuestión para elegir el mejor enfoque para ese escenario en particular.
 
 Los patrones de diseño se dividen en algunas categorías amplias, aunque principalmente en patrones de creación, patrones estructurales y patrones de comportamiento.
-## 1. PATRONES DE CREACION 
+# 1. PATRONES DE CREACION 
 
 ***
 
 Conciernen al proceso de creación de objetos
- ### 1.1 Singleton en Ruby
+ ## 1.1 Singleton en Ruby
 Es un patrón de diseño creacional que garantiza que tan solo exista un objeto de su tipo y proporciona un único punto de acceso a él para cualquier otro código.
 Se suele utilizar en ocasiones en las que un objeto se utiliza de forma global o por lo que sea existe la restricción de no poder crear más de un objeto de una determinada clase.
 
 El patrón tiene prácticamente los mismos pros y contras que las variables globales. Aunque son muy útiles, rompen la modularidad del código, además no se puede utilizar una clase que dependa del Singleton en otro contexto. Se tendrá que llevar también la clase Singleton. La mayoría de las veces, esta limitación aparece durante la creación de pruebas de unidad.
 
-**Estructura**
+**ESTRUCTURA**
 
 
 ![Estructura Singleton](https://refactoring.guru/images/patterns/diagrams/singleton/structure-es.png)
@@ -27,13 +27,13 @@ El patrón tiene prácticamente los mismos pros y contras que las variables glob
 _La clase Singleton declara el método estático obtenerInstancia que devuelve la misma instancia de su propia clase._
 _El constructor del Singleton debe ocultarse del código cliente. La llamada al método obtenerInstancia debe ser la única manera de obtener el objeto de Singleton._
 
-**Beneficios** 
+**BENEFICIOS** 
 
 *  Tener la certeza de que una clase tiene una única instancia
 *  Obtener un punto de acceso global a dicha instancia.
 * El objeto Singleton solo se inicializa cuando se requiere por primera vez.
 
-**Aplicabilidad**
+**APLICABILIDAD**
 
 Se utiliza el patrón Singleton cuando una clase de nuestro programa tan solo deba tener una instancia disponible para todos los clientes; por ejemplo, un único objeto de base de datos compartido por distintas partes del programa.
 
@@ -45,13 +45,24 @@ Al contrario que las variables globales, el patrón Singleton garantiza que haya
 
 Debemos tener en cuenta que siempre se podrá ajustar esta limitación y permitir la creación de cierto número de instancias Singleton. La única parte del código que requiere cambios es el cuerpo del método getInstance.
 
- ### 1.1.1 Singleton ingenuo
+**RELACIONES CON OTROS PATRONES**
+
+Una clase fachada a menudo puede transformarse en una Singleton, ya que un único objeto fachada es suficiente en la mayoría de los casos.
+
+Flyweight podría asemejarse a Singleton si de algún modo pudieras reducir todos los estados compartidos de los objetos a un único objeto flyweight. Pero existen dos diferencias fundamentales entre estos patrones:
+
+- Solo debe haber una instancia Singleton, mientras que una clase Flyweight puede tener varias instancias con distintos estados intrínsecos.
+- El objeto Singleton puede ser mutable. Los objetos flyweight son inmutables.
+
+Los patrones Abstract Factory, Builder y Prototype pueden todos ellos implementarse como Singletons.
+
+ ## 1.1.1 Singleton ingenuo
 
 Es muy fácil implementar un Singleton descuidado. Tan solo necesitas esconder el constructor e implementar un método de creación estático.
 
 La misma clase se comporta de forma incorrecta en un entorno multihilo. Los múltiples hilos pueden llamar al método de creación de forma simultánea y obtener varias instancias de la clase Singleton.
 
-**Ejemplo Conceptual**
+**EJEMPLO CONCEPTUAL**
 
 _La clase Singleton define el método 'instance' que permite a los clientes tener acceso a la instancia singleton única._
 
@@ -99,11 +110,11 @@ _El código Cliente_
 
 `Singleton works, both variables contain the same instance.`
 
-### 1.1.2 Singleton con seguridad en los hilos
+## 1.1.2 Singleton con seguridad en los hilos
 
 Para arreglar el problema, se debe sincronizar hilos durante la primera creación del objeto Singleton.
 
-**Ejemplo Conceptual**
+**EJEMPLO CONCEPTUAL**
 
 _La clase Singleton define el método `intance` que permite a los clientes acceder a la instancia única de singleton._
 
@@ -186,6 +197,23 @@ FOO
 FOO
 
 
-### 2. 
+
+## 1.2. Método de fábrica: patrones de diseño de Python
+
+Permite que una interfaz o una clase cree un objeto, pero permite que las subclases decidan qué clase u objeto instanciar. Usando el método Factory, tenemos las mejores formas de crear un objeto. Aquí, los objetos se crean sin exponer la lógica al cliente y para crear el nuevo tipo de objeto, el cliente utiliza la misma interfaz común.
+
+**ESTRUCTURA**
+
+![Estructura de  fabrica](https://refactoring.guru/images/patterns/diagrams/factory-method/structure.png)
+
+1. El **Producto** declara la interfaz, que es común a todos los objetos que puede producir la clase creadora y sus subclases.
+2. Los **Productos Concretos** son distintas implementaciones de la interfaz de producto.
+3. La clase **Creadora** declara el método fábrica que devuelve nuevos objetos de producto. Es importante que el tipo de retorno de este método coincida con la interfaz de producto. Se puede declarar el patrón Factory Method como abstracto para forzar a todas las subclases a implementar sus propias versiones del método. Como alternativa, el método fábrica base puede devolver algún tipo de producto por defecto.
+
+_Observamos que, a pesar de su nombre, la creación de producto no es la principal responsabilidad de la clase creadora. Normalmente, esta clase cuenta con alguna lógica de negocios central relacionada con los productos. El patrón Factory Method ayuda a desacoplar esta lógica de las clases concretas de producto. Aquí tenemos una analogía: una gran empresa de desarrollo de software puede contar con un departamento de formación de programadores. Sin embargo, la principal función de la empresa sigue siendo escribir código, no preparar programadores._
+
+4. Los **Creadores Concretos** sobrescriben el Factory Method base, de modo que devuelva un tipo diferente de producto.
+
+Observamos que el método fábrica no tiene que **crear** nuevas instancias todo el tiempo. También se puede devolver objetos existentes de una memoria caché, una agrupación de objetos, u otra fuente.
 
 
