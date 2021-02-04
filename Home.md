@@ -441,3 +441,214 @@ El objeto Singleton puede ser mutable. Los objetos flyweight son inmutables.
 **_Ejemplos de uso:_** El patrón Flyweight tiene un único propósito: minimizar el consumo de memoria. Si tu programa no tiene problemas de escasez de RAM, puedes ignorar este patrón por una temporada.
 
 **_Identificación:_** El patrón Flyweight puede reconocerse por un método de creación que devuelve objetos guardados en caché en lugar de crear objetos nuevos.
+
+**Código**
+
+```
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+```
+
+> _Usar la biblioteca Json.NET_
+
+```
+using Newtonsoft.Json;
+
+namespace RefactoringGuru.DesignPatterns.Flyweight.Conceptual
+{
+
+```
+
+> _Flyweight almacena una parte común del estado (también llamada estado intrínseco) que pertenece a múltiples entidades comerciales reales. El Flyweight acepta el resto del estado (estado extrínseco, único para cada entidad) a través de sus parámetros de método._
+
+```
+    public class Flyweight
+    {
+        private Car _sharedState;
+
+        public Flyweight(Car car)
+        {
+            this._sharedState = car;
+        }
+
+        public void Operation(Car uniqueState)
+        {
+            string s = JsonConvert.SerializeObject(this._sharedState);
+            string u = JsonConvert.SerializeObject(uniqueState);
+            Console.WriteLine($"Flyweight: Displaying shared {s} and unique {u} state.");
+        }
+    }
+```
+> _Flyweight Factory crea y gestiona los objetos Flyweight. Asegura que los pesos mosca se compartan correctamente. Cuando el cliente solicita un peso mosca, la fábrica devuelve una instancia existente o crea una nueva, si aún no existe._
+
+```
+    public class FlyweightFactory
+    {
+        private List<Tuple<Flyweight, string>> flyweights = new List<Tuple<Flyweight, string>>();
+
+        public FlyweightFactory(params Car[] args)
+        {
+            foreach (var elem in args)
+            {
+                flyweights.Add(new Tuple<Flyweight, string>(new Flyweight(elem), this.getKey(elem)));
+            }
+        }
+```
+> _Devuelve el hash de cadena de Flyweight para un estado determinado._
+
+```
+   public string getKey(Car key)
+        {
+            List<string> elements = new List<string>();
+
+            elements.Add(key.Model);
+            elements.Add(key.Color);
+            elements.Add(key.Company);
+
+            if (key.Owner != null && key.Number != null)
+            {
+                elements.Add(key.Number);
+                elements.Add(key.Owner);
+            }
+
+            elements.Sort();
+
+            return string.Join("_", elements);
+        }
+```
+
+> _Devuelve un flyweights existente con un estado determinado o crea uno nuevo._
+
+```
+       public Flyweight GetFlyweight(Car sharedState)
+        {
+            string key = this.getKey(sharedState);
+
+            if (flyweights.Where(t => t.Item2 == key).Count() == 0)
+            {
+                Console.WriteLine("FlyweightFactory: Can't find a flyweight, creating new one.");
+                this.flyweights.Add(new Tuple<Flyweight, string>(new Flyweight(sharedState), key));
+            }
+            else
+            {
+                Console.WriteLine("FlyweightFactory: Reusing existing flyweight.");
+            }
+            return this.flyweights.Where(t => t.Item2 == key).FirstOrDefault().Item1;
+        }
+
+        public void listFlyweights()
+        {
+            var count = flyweights.Count;
+            Console.WriteLine($"\nFlyweightFactory: I have {count} flyweights:");
+            foreach (var flyweight in flyweights)
+            {
+                Console.WriteLine(flyweight.Item2);
+            }
+        }
+    }
+
+    public class Car
+    {
+        public string Owner { get; set; }
+
+        public string Number { get; set; }
+
+        public string Company { get; set; }
+
+        public string Model { get; set; }
+
+        public string Color { get; set; }
+    }
+
+    class Program
+    {
+        static void Main(string[] args)
+        {
+
+```
+
+> _El código del cliente generalmente crea un montón de flyweights precargados en la etapa de inicialización de la aplicación._
+
+```
+     var factory = new FlyweightFactory(
+                new Car { Company = "Chevrolet", Model = "Camaro2018", Color = "pink" },
+                new Car { Company = "Mercedes Benz", Model = "C300", Color = "black" },
+                new Car { Company = "Mercedes Benz", Model = "C500", Color = "red" },
+                new Car { Company = "BMW", Model = "M5", Color = "red" },
+                new Car { Company = "BMW", Model = "X6", Color = "white" }
+            );
+            factory.listFlyweights();
+
+            addCarToPoliceDatabase(factory, new Car {
+                Number = "CL234IR",
+                Owner = "James Doe",
+                Company = "BMW",
+                Model = "M5",
+                Color = "red"
+            });
+
+            addCarToPoliceDatabase(factory, new Car {
+                Number = "CL234IR",
+                Owner = "James Doe",
+                Company = "BMW",
+                Model = "X1",
+                Color = "red"
+            });
+
+            factory.listFlyweights();
+        }
+
+        public static void addCarToPoliceDatabase(FlyweightFactory factory, Car car)
+        {
+            Console.WriteLine("\nClient: Adding a car to database.");
+
+            var flyweight = factory.GetFlyweight(new Car {
+                Color = car.Color,
+                Model = car.Model,
+                Company = car.Company
+            });
+```
+> _El código del cliente almacena o calcula el estado extrínseco y lo pasa a los métodos de flyweight._
+
+```
+
+ flyweight.Operation(car);
+        }
+    }
+}
+
+```
+
+**> _Resultado de la ejecución_**
+
+
+```
+FlyweightFactory: I have 5 flyweights:
+Camaro2018_Chevrolet_pink
+black_C300_Mercedes Benz
+C500_Mercedes Benz_red
+BMW_M5_red
+BMW_white_X6
+
+Client: Adding a car to database.
+FlyweightFactory: Reusing existing flyweight.
+Flyweight: Displaying shared {"Owner":null,"Number":null,"Company":"BMW","Model":"M5","Color":"red"} and unique {"Owner":"James Doe","Number":"CL234IR","Company":"BMW","Model":"M5","Color":"red"} state.
+
+Client: Adding a car to database.
+FlyweightFactory: Can't find a flyweight, creating new one.
+Flyweight: Displaying shared {"Owner":null,"Number":null,"Company":"BMW","Model":"X1","Color":"red"} and unique {"Owner":"James Doe","Number":"CL234IR","Company":"BMW","Model":"X1","Color":"red"} state.
+
+FlyweightFactory: I have 6 flyweights:
+Camaro2018_Chevrolet_pink
+black_C300_Mercedes Benz
+C500_Mercedes Benz_red
+BMW_M5_red
+BMW_white_X6
+BMW_red_X1
+
+```
+
+ ## 2.2 Flyweight
+
