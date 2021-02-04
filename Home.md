@@ -652,3 +652,9 @@ BMW_red_X1
 
  ## 2.2 Flyweight
 
+```
+
+
+
+```
+
