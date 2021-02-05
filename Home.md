@@ -885,3 +885,147 @@ if ($this->logIn($this->username, $this->password)) {
         return false;
     }
 ```
+
+> _Los pasos se declaran abstractos para obligar a las subclases a implementarlos todos._
+
+```
+   abstract public function logIn(string $userName, string $password): bool;
+
+    abstract public function sendData(string $message): bool;
+
+    abstract public function logOut(): void;
+}
+```
+
+> _
+Esta clase concreta implementa la API de Facebook (está bien, pretende)._
+
+```
+class Facebook extends SocialNetwork
+{
+    public function logIn(string $userName, string $password): bool
+    {
+        echo "\nChecking user's credentials...\n";
+        echo "Name: " . $this->username . "\n";
+        echo "Password: " . str_repeat("*", strlen($this->password)) . "\n";
+
+        simulateNetworkLatency();
+
+        echo "\n\nFacebook: '" . $this->username . "' has logged in successfully.\n";
+
+        return true;
+    }
+
+    public function sendData(string $message): bool
+    {
+        echo "Facebook: '" . $this->username . "' has posted '" . $message . "'.\n";
+
+        return true;
+    }
+
+    public function logOut(): void
+    {
+        echo "Facebook: '" . $this->username . "' has been logged out.\n";
+    }
+}
+```
+
+> _Esta clase concreta e implementa la API de Twitter._
+
+```
+class Twitter extends SocialNetwork
+{
+    public function logIn(string $userName, string $password): bool
+    {
+        echo "\nChecking user's credentials...\n";
+        echo "Name: " . $this->username . "\n";
+        echo "Password: " . str_repeat("*", strlen($this->password)) . "\n";
+
+        simulateNetworkLatency();
+
+        echo "\n\nTwitter: '" . $this->username . "' has logged in successfully.\n";
+
+        return true;
+    }
+
+    public function sendData(string $message): bool
+    {
+        echo "Twitter: '" . $this->username . "' has posted '" . $message . "'.\n";
+
+        return true;
+    }
+
+    public function logOut(): void
+    {
+        echo "Twitter: '" . $this->username . "' has been logged out.\n";
+    }
+}
+```
+
+> _Una pequeña función de ayuda que hace que los tiempos de espera parezcan reales._
+
+```
+{
+    $i = 0;
+    while ($i < 5) {
+        echo ".";
+        sleep(1);
+        $i++;
+    }
+}
+```
+
+> _Código del cliente_
+
+```
+echo "Username: \n";
+$username = readline();
+echo "Password: \n";
+$password = readline();
+echo "Message: \n";
+$message = readline();
+
+echo "\nChoose the social network to post the message:\n" .
+    "1 - Facebook\n" .
+    "2 - Twitter\n";
+$choice = readline();
+```
+
+> _ 
+Ahora, creamos un objeto de red social adecuado y enviemos el mensaje._
+
+```
+if ($choice == 1) {
+    $network = new Facebook($username, $password);
+} elseif ($choice == 2) {
+    $network = new Twitter($username, $password);
+} else {
+    die("Sorry, I'm not sure what you mean by that.\n");
+}
+$network->post($message);
+```
+
+> _**Salida**_
+
+```
+Username:
+> neo
+Password:
+> 123123
+Message:
+> What is the Matrix?
+
+Choose the social network to post the message:
+1 - Facebook
+2 - Twitter
+> 1
+
+Checking user's credentials...
+Name: neo
+Password: ******
+.....
+
+Facebook: 'neo' has logged in successfully.
+Facebook: 'neo' has posted 'What is the Matrix?'.
+Facebook: 'neo' has been logged out.
+```
