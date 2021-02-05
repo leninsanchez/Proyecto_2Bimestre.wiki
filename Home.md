@@ -704,3 +704,84 @@ Bridge suele diseñarse por anticipado, lo que te permite desarrollar partes de 
 **Adapter** proporciona una interfaz diferente al objeto envuelto, Proxy le proporciona la misma interfaz y **Decorator** le proporciona una interfaz mejorada.
 
 **Facade** define una nueva interfaz para objetos existentes, mientras que **Adapter** intenta hacer que la interfaz existente sea utilizable. Normalmente **Adapter** sólo envuelve un objeto, mientras que **Facade** trabaja con todo un subsistema de objetos.
+
+**EJEMPLO DE USO DEL PATRÓN EN RUBY**
+
+Este ejemplo ilustra la estructura del patrón de diseño Adapter. Se centra en responder las siguientes preguntas:
+
+¿De qué clases se compone?
+¿Qué papeles juegan esas clases?
+¿De qué forma se relacionan los elementos del patrón?
+
+> _El destino define la interfaz específica del dominio utilizada por el código del cliente_
+
+```
+class Target
+```
+> _Retorna String_
+
+```
+  def request
+    'Target: The default target\'s behavior.'
+  end
+end
+```
+
+> _El Adaptee contiene algunos comportamientos útiles, pero su interfaz es incompatible con el código de cliente existente._
+
+```class Adaptee
+  # @return [String]
+  def specific_request
+    '.eetpadA eht fo roivaheb laicepS'
+  end
+end
+```
+
+> _El adaptador hace que la interfaz del Adaptee sea compatible con la interfaz de Target._
+
+```class Adapter < Target
+  # @param [Adaptee] adaptee
+  def initialize(adaptee)
+    @adaptee = adaptee
+  end
+
+  def request
+    "Adapter: (TRANSLATED) #{@adaptee.specific_request.reverse!}"
+  end
+end
+```
+> _El código de cliente admite todas las clases que siguen la interfaz de Target._
+
+```
+def client_code(target)
+  print target.request
+end
+
+puts 'Client: I can work just fine with the Target objects:'
+target = Target.new
+client_code(target)
+puts "\n\n"
+
+adaptee = Adaptee.new
+puts 'Client: The Adaptee class has a weird interface. See, I don\'t understand it:'
+puts "Adaptee: #{adaptee.specific_request}"
+puts "\n"
+
+puts 'Client: But I can work with it via the Adapter:'
+adapter = Adapter.new(adaptee)
+client_code(adapter)
+
+```
+
+> _Salida_
+
+```
+Client: I can work just fine with the Target objects:
+Target: The default target's behavior.
+
+Client: The Adaptee class has a weird interface. See, I don't understand it:
+Adaptee: .eetpadA eht fo roivaheb laicepS
+
+Client: But I can work with it via the Adapter:
+Adapter: (TRANSLATED) Special behavior of the Adaptee.
+```
