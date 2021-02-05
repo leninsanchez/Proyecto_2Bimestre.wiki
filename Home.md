@@ -650,11 +650,22 @@ BMW_red_X1
 
 ```
 
- ## 2.2 Flyweight
+ ## 2.2 Adapter 
 
-```
+Es un patrón de diseño estructural que permite la colaboración entre objetos con interfaces incompatibles, permite que trabajen juntas clases con interfaces incompatibles.
 
+Para ello, un objeto adaptador reenvía al otro objeto los datos que recibe (a través de los métodos que implementa, definidos en una clase abstracta o interface) tras manipularlos en caso necesario.
 
+**ESTRUCTURA**
 
-```
+- Adaptador de objetos
 
+Esta implementación utiliza el principio de composición de objetos: el adaptador implementa la interfaz de un objeto y envuelve el otro. Puede implementarse en todos los lenguajes de programación populares.
+
+![Estructura Adapter](https://refactoring.guru/images/patterns/diagrams/adapter/structure-object-adapter.png)
+
+1. La clase **Cliente** contiene la lógica de negocio existente del programa.
+2. La Interfaz con el **Cliente** describe un protocolo que otras clases deben seguir para poder colaborar con el código cliente.
+3. **Servicio** es alguna clase útil (normalmente de una tercera parte o heredada). El cliente no puede utilizar directamente esta clase porque tiene una interfaz incompatible.
+4. La clase **Adaptadora** es capaz de trabajar tanto con la clase cliente como con la clase de servicio: implementa la interfaz con el cliente, mientras envuelve el objeto de la clase de servicio. La clase adaptadora recibe llamadas del cliente a través de la interfaz adaptadora y las traduce en llamadas al objeto envuelto de la clase de servicio, pero en un formato que pueda comprender.
+5. El código cliente no se acopla a la clase adaptadora concreta siempre y cuando funcione con la clase adaptadora a través de la interfaz con el cliente. Gracias a esto, puedes introducir nuevos tipos de adaptadores en el programa sin descomponer el código cliente existente. Esto puede resultar útil cuando la interfaz de la clase de servicio se cambia o sustituye, ya que puedes crear una nueva clase adaptadora sin cambiar el código cliente.
