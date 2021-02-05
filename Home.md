@@ -61,7 +61,7 @@ Es muy fácil implementar un Singleton descuidado. Tan solo necesitas esconder e
 
 La misma clase se comporta de forma incorrecta en un entorno multihilo. Los múltiples hilos pueden llamar al método de creación de forma simultánea y obtener varias instancias de la clase Singleton.
 
-**EJEMPLO CONCEPTUAL**
+**EJEMPLO CONCEPTUAL EN RUBY**
 
 > _La clase Singleton define el método 'instance' que permite a los clientes tener acceso a la instancia singleton única._
 
@@ -1028,4 +1028,191 @@ Password: ******
 Facebook: 'neo' has logged in successfully.
 Facebook: 'neo' has posted 'What is the Matrix?'.
 Facebook: 'neo' has been logged out.
+```
+
+**RELACIONES CON OTROS PATRONES**
+
+- Factory Method es una especialización del Template Method. Al mismo tiempo, un Factory Method puede servir como paso de un gran Template Method.
+
+- Template Method se basa en la herencia: te permite alterar partes de un algoritmo extendiendo esas partes en subclases. Strategy se basa en la composición: puedes alterar partes del comportamiento del objeto suministrándole distintas estrategias que se correspondan con ese comportamiento. Template Method trabaja al nivel de la clase, por lo que es estático. Strategy trabaja al nivel del objeto, permitiéndote cambiar los comportamientos durante el tiempo de ejecución
+
+## 3.2 VISITOR - Visitante
+
+Es un patrón de diseño de comportamiento que te permite separar algoritmos de los objetos sobre los que operan. Describe una forma de añadir nuevas operaciones a las estructuras de los objetos existentes sin modificar dichas estructuras. Gracias a esta propiedad, el visitor pattern es una manera de implementar el Principio Abierto-Cerrado (OCP). Este principio de desarrollo de software, orientado a objetos, se basa en el hecho de que todas las unidades de software, como los módulos, clases o métodos, están simultáneamente abiertas para extensiones y cerradas para modificaciones.
+
+**ESTRUCTURA** 
+
+![estructura visitor](https://refactoring.guru/images/patterns/diagrams/visitor/structure-es.png)
+
+1. La interfaz Visitante declara un grupo de métodos visitantes que pueden tomar elementos concretos de una estructura de objetos como argumentos. Estos métodos pueden tener los mismos nombres si el programa está escrito en un lenguaje que soporte la sobrecarga, pero los tipos de sus parámetros deben ser diferentes.
+2. Cada Visitante Concreto implementa varias versiones de los mismos comportamientos, personalizadas para las distintas clases de elemento concreto.
+3. La interfaz Elemento declara un método para “aceptar” visitantes. Este método deberá contar con un parámetro declarado con el tipo de la interfaz visitante.
+4. Cada Elemento Concreto debe implementar el método de aceptación. El propósito de este método es redirigir la llamada al método adecuado del visitante correspondiente a la clase de elemento actual. Piensa que, aunque una clase base de elemento implemente este método, todas las subclases deben sobrescribir este método en sus propias clases e invocar el método adecuado en el objeto visitante.
+5. El Cliente representa normalmente una colección o algún otro objeto complejo (por ejemplo, un árbol Composite). A menudo, los clientes no son conscientes de todas las clases de elemento concreto porque trabajan con objetos de esa colección a través de una interfaz abstracta.
+
+**APLICABILIDAD**
+
+- Utiliza el patrón Visitor cuando necesites realizar una operación sobre todos los elementos de una compleja estructura de objetos (por ejemplo, un árbol de objetos).
+- Utiliza el patrón Visitor para limpiar la lógica de negocio de comportamientos auxiliares.
+- Utiliza el patrón cuando un comportamiento solo tenga sentido en algunas clases de una jerarquía de clases, pero no en otras.
+
+**VENTAJAS**
+- Principio de abierto/cerrado. Puedes introducir un nuevo comportamiento que puede funcionar con objetos de clases diferentes sin cambiar esas clases.
+-  Principio de responsabilidad única. Puedes tomar varias versiones del mismo comportamiento y ponerlas en la misma clase.
+- Un objeto visitante puede acumular cierta información útil mientras trabaja con varios objetos. Esto puede resultar útil cuando quieras atravesar una compleja estructura de objetos, como un árbol de objetos, y aplicar el visitante a cada objeto de esa estructura.
+
+**DESVENTAJAS**
+
+ - Debes actualizar todos los visitantes cada vez que una clase se añada o elimine de la jerarquía de elementos.
+ - Los visitantes pueden carecer del acceso necesario a los campos y métodos privados de los elementos con los que se supone que deben trabajar.
+
+**RELACIONES CON OTROS PATRONES**
+
+- Puedes tratar a Visitor como una versión potente del patrón Command. Sus objetos pueden ejecutar operaciones sobre varios objetos de distintas clases.
+
+- Puedes utilizar el patrón Visitor para ejecutar una operación sobre un árbol Composite entero.
+
+- Puedes utilizar Visitor junto con Iterator para recorrer una estructura de datos compleja y ejecutar alguna operación sobre sus elementos, incluso aunque todos tengan clases distintas.
+
+**EJEMPLO EN PHYTON**
+
+Este ejemplo ilustra la estructura del patrón de diseño Visitor. Se centra en responder las siguientes preguntas:
+
+¿De qué clases se compone?
+¿Qué papeles juegan esas clases?
+¿De qué forma se relacionan los elementos del patrón?
+
+> _La interfaz del componente declara un método "accept" que debe tomar la interfaz de visitante base como argumento_
+
+```
+class Component
+```
+
+> _  # @abstract
+  #
+  # @param [Visitor] visitor_
+
+```
+ def accept(_visitor)
+    raise NotImplementedError, "#{self.class} has not implemented method '#{__method__}'"
+  end
+end
+```
+> _Cada componente concreto debe implementar el método `accept` de tal manera que llame al método del visitante correspondiente a la clase del componente_
+
+```
+class ConcreteComponentA < Component
+```
+
+> _Tener en cuenta que estamos llamando a `visitConcreteComponentA`, que coincide con el nombre de la clase actual. De esta forma le hacemos saber al visitante la clase del componente con el que trabaja._
+
+```
+  def accept(visitor)
+    visitor.visit_concrete_component_a(self)
+  end
+```
+
+> _ Los componentes especificos pueden tener métodos especiales que no existen en su base clase o interfaz. El visitante todavía puede utilizar estos métodos ya que es consciente de la clase concreta del componente._
+
+```
+  def exclusive_method_of_concrete_component_a
+    'A'
+  end
+end
+```
+> _Lo mismo aquí: visit_concrete_component_b => ConcreteComponentB_
+
+```
+class ConcreteComponentB < Component
+```
+
+> _# @param [visitante] visitante_
+
+```
+  def accept(visitor)
+    visitor.visit_concrete_component_b(self)
+  end
+
+  def special_method_of_concrete_component_b
+    'B'
+  end
+end
+```
+
+> _La interfaz de visitante declara un conjunto de métodos de visita que corresponden a clases de componentes. La firma de un método de visita permite al visitante identificar la clase exacta del componente con el que está tratando._
+
+```
+class Visitor
+  # @abstract
+  #
+  # @param [ConcreteComponentA] element
+  def visit_concrete_component_a(_element)
+    raise NotImplementedError, "#{self.class} has not implemented method '#{__method__}'"
+  end
+
+  # @abstract
+  #
+  # @param [ConcreteComponentB] element
+  def visit_concrete_component_b(_element)
+    raise NotImplementedError, "#{self.class} has not implemented method '#{__method__}'"
+  end
+end
+```
+
+> _Los visitantes concretos implementan varias versiones del mismo algoritmo, que pueden funcionar con todas las clases de componentes concretos.
+Se puede experimentar el mayor beneficio del patrón de visitante cuando lo usa con una estructura de objeto compleja, como un árbol compuesto. En este caso, puede ser útil para almacenar algún estado intermedio del algoritmo mientras ejecutar los métodos del visitante sobre varios objetos de la estructura._
+
+```
+class ConcreteVisitor1 < Visitor
+  def visit_concrete_component_a(element)
+    puts "#{element.exclusive_method_of_concrete_component_a} + #{self.class}"
+  end
+
+  def visit_concrete_component_b(element)
+    puts "#{element.special_method_of_concrete_component_b} + #{self.class}"
+  end
+end
+
+class ConcreteVisitor2 < Visitor
+  def visit_concrete_component_a(element)
+    puts "#{element.exclusive_method_of_concrete_component_a} + #{self.class}"
+  end
+
+  def visit_concrete_component_b(element)
+    puts "#{element.special_method_of_concrete_component_b} + #{self.class}"
+  end
+end
+
+```
+
+> _ El código de cliente puede ejecutar operaciones de visitante sobre cualquier conjunto de elementos sin averiguar sus clases concretas. La operación de aceptación dirige una llamada a la operación apropiada en el objeto visitante._
+
+```
+  components.each do |component|
+    component.accept(visitor)
+  end
+  # ...
+end
+
+components = [ConcreteComponentA.new, ConcreteComponentB.new]
+
+puts 'The client code works with all visitors via the base Visitor interface:'
+visitor1 = ConcreteVisitor1.new
+client_code(components, visitor1)
+
+puts 'It allows the same client code to work with different types of visitors:'
+visitor2 = ConcreteVisitor2.new
+client_code(components, visitor2)
+
+```
+
+> _Salida_
+
+```
+The client code works with all visitors via the base Visitor interface:
+A + ConcreteVisitor1
+B + ConcreteVisitor1
+It allows the same client code to work with different types of visitors:
+A + ConcreteVisitor2
+B + ConcreteVisitor2
 ```
