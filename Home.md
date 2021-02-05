@@ -13,14 +13,13 @@ Los patrones de diseño se dividen en algunas categorías amplias, aunque princi
 ***
 
 Conciernen al proceso de creación de objetos
- ## 1.1 Singleton en Ruby
+ ## 1.1 Singleton 
 Es un patrón de diseño creacional que garantiza que tan solo exista un objeto de su tipo y proporciona un único punto de acceso a él para cualquier otro código.
 Se suele utilizar en ocasiones en las que un objeto se utiliza de forma global o por lo que sea existe la restricción de no poder crear más de un objeto de una determinada clase.
 
 El patrón tiene prácticamente los mismos pros y contras que las variables globales. Aunque son muy útiles, rompen la modularidad del código, además no se puede utilizar una clase que dependa del Singleton en otro contexto. Se tendrá que llevar también la clase Singleton. La mayoría de las veces, esta limitación aparece durante la creación de pruebas de unidad.
 
 **ESTRUCTURA**
-
 
 ![Estructura Singleton](https://refactoring.guru/images/patterns/diagrams/singleton/structure-es.png)
 
@@ -282,8 +281,6 @@ class SpanishLocalizer:
     def localize(self, msg): 
 
 ```
-
-
 
 > _cambiar el mensaje usando traducciones_
 
@@ -786,3 +783,105 @@ Client: But I can work with it via the Adapter:
 Adapter: (TRANSLATED) Special behavior of the Adaptee.
 ```
 
+# 3. PATRONES DE COMPORTAMIENTO
+
+Los patrones de comportamiento tratan con algoritmos y la asignación de responsabilidades entre objetos.
+
+## 3.1 Template Method - Método Plantilla
+
+Es un patrón de diseño de comportamiento que define el esqueleto de un algoritmo en la superclase pero permite que las subclases sobrescriban pasos del algoritmo sin cambiar su estructura. 
+
+**ESTRUCTURA** 
+
+![ESTRUCTURA TEMPLATE](https://refactoring.guru/images/patterns/diagrams/template-method/structure.png)
+
+1. La Clase Abstracta declara métodos que actúan como pasos de un algoritmo, así como el propio método plantilla que invoca estos métodos en un orden específico. Los pasos pueden declararse abstractos o contar con una implementación por defecto.
+
+2. Las Clases Concretas pueden sobrescribir todos los pasos, pero no el propio método plantilla.
+
+**APLICABILIDAD** 
+
+Utiliza el patrón Template Method cuando se quiere permitir a los clientes que extiendan únicamente pasos particulares de un algoritmo, pero no todo el algoritmo o su estructura.
+
+ El patrón Template Method permite convertir un algoritmo monolítico en una serie de pasos individuales que se pueden extender fácilmente con subclases, manteniendo intacta la estructura definida en una superclase.
+
+ Utiliza el patrón cuando tengas muchas clases que contengan algoritmos casi idénticos, pero con algunas diferencias mínimas. Como resultado, puede que se tenga que modificar todas las clases cuando el algoritmo cambie.
+
+ Cuando se convierte un algoritmo así en un método plantilla, también puedes elevar los pasos con implementaciones similares a una superclase, eliminando la duplicación del código. El código que varía entre subclases puede permanecer en las subclases.
+
+**COMO IMPLEMENTARLO**
+
+1. Analiza el algoritmo objetivo para ver si puedes dividirlo en pasos. Considera qué pasos son comunes a todas las subclases y cuáles siempre serán únicos.
+
+2. Crea la clase base abstracta y declara el método plantilla y un grupo de métodos abstractos que representen los pasos del algoritmo. Perfila la estructura del algoritmo en el método plantilla ejecutando los pasos correspondientes. Considera declarar el método plantilla como final para evitar que las subclases lo sobrescriban.
+
+3. No hay problema en que todos los pasos acaben siendo abstractos. Sin embargo, a algunos pasos les vendría bien tener una implementación por defecto. Las subclases no tienen que implementar esos métodos.
+
+4. Piensa en añadir ganchos entre los pasos cruciales del algoritmo.
+
+5. Para cada variación del algoritmo, crea una nueva subclase concreta. Ésta debe implementar todos los pasos abstractos, pero también puede sobrescribir algunos de los opcionales.
+
+**VENTAJAS** 
+
+- Puede permitir a los clientes que sobrescriban tan solo ciertas partes de un algoritmo grande, para que les afecten menos los cambios que tienen lugar en otras partes del algoritmo.
+- Puede colocar el código duplicado dentro de una superclase.
+
+**DESVENTAJAS** 
+
+-  Algunos clientes pueden verse limitados por el esqueleto proporcionado de un algoritmo.
+-  Puede que violes el principio de sustitución de Liskov suprimiendo una implementación por defecto de un paso a través de una subclase.
+-  Los métodos plantilla tienden a ser más difíciles de mantener cuantos más pasos tengan. 
+
+**EJEMPLO IMPLEMENTADO EN PHP**
+
+En este ejemplo, el patrón Template Method define el esqueleto del algoritmo de publicación de mensajes en redes sociales. Cada subclase representa una red social separada e implementa todos los pasos de forma diferente, pero reutiliza el algoritmo base.
+
+
+```
+<?php
+
+namespace RefactoringGuru\TemplateMethod\RealWorld;
+```
+
+> _La clase abstracta define el método de la plantilla y declara todos sus pasos.._
+
+
+```
+abstract class SocialNetwork
+{
+    protected $username;
+
+    protected $password;
+
+    public function __construct(string $username, string $password)
+    {
+        $this->username = $username;
+        $this->password = $password;
+    }
+```
+
+> _El método de plantilla real llama a pasos abstractos en un orden específico. Una subclase puede implementar todos los pasos, permitiendo que este método realmente publicar algo en una red social._
+
+```
+ public function post(string $message): bool
+    {
+```
+> _Autentíquese antes de publicar. Cada red utiliza un método de autenticación diferente_
+
+```
+if ($this->logIn($this->username, $this->password)) {
+```
+
+> _Envía los datos de la publicación. Todas las redes tienen diferentes API._
+
+```
+      $result = $this->sendData($message);
+            // ...
+            $this->logOut();
+
+            return $result;
+        }
+
+        return false;
+    }
+```
