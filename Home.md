@@ -1088,10 +1088,6 @@ Este ejemplo ilustra la estructura del patrón de diseño Visitor. Se centra en 
 class Component
 ```
 
-> _  # @abstract
-  #
-  # @param [Visitor] visitor_
-
 ```
  def accept(_visitor)
     raise NotImplementedError, "#{self.class} has not implemented method '#{__method__}'"
