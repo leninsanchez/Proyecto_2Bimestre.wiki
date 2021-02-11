@@ -1181,7 +1181,7 @@ end
 
 ```
 
-> _ El código de cliente puede ejecutar operaciones de visitante sobre cualquier conjunto de elementos sin averiguar sus clases concretas. La operación de aceptación dirige una llamada a la operación apropiada en el objeto visitante._
+> _El código de cliente puede ejecutar operaciones de visitante sobre cualquier conjunto de elementos sin averiguar sus clases concretas. La operación de aceptación dirige una llamada a la operación apropiada en el objeto visitante_
 
 ```
   components.each do |component|
@@ -1212,3 +1212,20 @@ It allows the same client code to work with different types of visitors:
 A + ConcreteVisitor2
 B + ConcreteVisitor2
 ```
+
+> # Bibliografía: 
+
+https://refactoring.guru/es/design-patterns/singleton/ruby/example#example-1
+https://refactoring.guru/es/design-patterns/factory-method/python/example
+https://www.geeksforgeeks.org/factory-method-python-design-patterns/
+https://stackabuse.com/the-factory-method-design-pattern-in-python/
+https://www.ionos.es/digitalguide/paginas-web/desarrollo-web/visitor-pattern/
+https://refactoring.guru/es/design-patterns/visitor
+https://refactoring.guru/es/design-patterns/template-method
+https://refactoring.guru/es/design-patterns/template-method/php/example#example-1
+https://refactoring.guru/images/patterns/diagrams/visitor/structure-es.png
+
+
+> # Link del video
+
+https://vimeo.com/509027989
